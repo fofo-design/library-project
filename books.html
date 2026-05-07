@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Library</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI;
+  background:#eef3f8;
+}
+
+
+.header{
+  background:#2c3e50;
+  color:white;
+  text-align:center;
+  padding:15px;
+  font-size:24px;
+}
+
+
+.top{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  padding:15px;
+  flex-wrap:wrap;
+}
+
+.top input{
+  padding:10px;
+  width:250px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+
+.add-btn{
+  padding:10px 15px;
+  background:#27ae60;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+
+.container{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:20px;
+  padding:20px;
+}
+
+
+.book{
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+.book input{
+  width:100%;
+  padding:8px;
+  margin-bottom:5px;
+}
+
+.small{
+  font-size:13px;
+  color:#555;
+  margin-bottom:10px;
+}
+
+
+.actions{
+  display:flex;
+  justify-content:space-between;
+}
+
+.read{background:#2980b9;color:white;}
+.delete{background:#e74c3c;color:white;}
+
+button{
+  border:none;
+  padding:6px 10px;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+
+.form-popup, .popup{
+  display:none;
+  position:fixed;
+  width:100%;
+  height:100%;
+  top:0;
+  left:0;
+  background:rgba(0,0,0,0.6);
+  justify-content:center;
+  align-items:center;
+}
+
+.box{
+  background:white;
+  padding:20px;
+  width:350px;
+  border-radius:10px;
+}
+
+.box input, .box textarea{
+  width:100%;
+  padding:8px;
+  margin-bottom:10px;
+}
+
+.close{
+  float:right;
+  cursor:pointer;
+  color:red;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">📚 Smart Library</div>
+
+<div class="top">
+  <input type="text" id="search" placeholder="Search books..." onkeyup="searchBooks()">
+  <button class="add-btn" onclick="openForm()">➕ Add Book</button>
+</div>
+
+<div class="container" id="bookList"></div>
+
+
+<div class="form-popup" id="formPopup">
+  <div class="box">
+    <span class="close" onclick="closeForm()">✖</span>
+    <h3>Add New Book</h3>
+    <input id="title" placeholder="Book Title">
+    <input id="author" placeholder="Author Name">
+    <input id="category" placeholder="Category">
+    <textarea id="content" placeholder="Book Content"></textarea>
+    <button class="add-btn" onclick="addBook()">Add Book</button>
+  </div>
+</div>
+
+<div class="popup" id="popup">
+  <div class="box">
+    <span class="close" onclick="closePopup()">✖</span>
+    <h2 id="viewTitle"></h2>
+    <p id="viewAuthor"></p>
+    <p id="viewCategory"></p>
+    <p id="viewContent"></p>
+  </div>
+</div>
+
+<script>
+
+
+let books = [
+{title:"Things Fall Apart",author:"Chinua Achebe",category:"Novel",content:"African culture story"},
+{title:"1984",author:"George Orwell",category:"Dystopian",content:"Surveillance society"},
+{title:"The Great Gatsby",author:"F. Scott Fitzgerald",category:"Classic",content:"Wealth illusion"},
+{title:"Moby Dick",author:"Herman Melville",category:"Adventure",content:"Whale hunting"},
+{title:"Hamlet",author:"William Shakespeare",category:"Drama",content:"Revenge story"},
+{title:"Romeo and Juliet",author:"William Shakespeare",category:"Romance",content:"Love tragedy"},
+{title:"The Alchemist",author:"Paulo Coelho",category:"Philosophy",content:"Dream journey"},
+{title:"Rich Dad Poor Dad",author:"Robert Kiyosaki",category:"Finance",content:"Money lessons"},
+{title:"Atomic Habits",author:"James Clear",category:"Self-help",content:"Build habits"},
+{title:"Deep Work",author:"Cal Newport",category:"Productivity",content:"Focus deeply"},
+{title:"Sapiens",author:"Yuval Noah Harari",category:"History",content:"Human evolution"},
+{title:"The Hobbit",author:"J.R.R. Tolkien",category:"Fantasy",content:"Adventure story"},
+{title:"Pride and Prejudice",author:"Jane Austen",category:"Romance",content:"Love and class"},
+{title:"The Book Thief",author:"Markus Zusak",category:"War",content:"WWII story"},
+{title:"The Secret",author:"Rhonda Byrne",category:"Motivation",content:"Law of attraction"},
+{title:"Outliers",author:"Malcolm Gladwell",category:"Success",content:"Success factors"},
+{title:"Grit",author:"Angela Duckworth",category:"Psychology",content:"Perseverance"},
+{title:"Ikigai",author:"Hector Garcia",category:"Lifestyle",content:"Life purpose"},
+{title:"The Lean Startup",author:"Eric Ries",category:"Business",content:"Startup guide"},
+{title:"Start With Why",author:"Simon Sinek",category:"Leadership",content:"Inspiration"}
+];
+
+
+function showBooks(list = books){
+  let box = document.getElementById("bookList");
+  box.innerHTML="";
+
+  list.forEach((b,i)=>{
+    box.innerHTML += `
+    <div class="book">
+      <input value="${b.title}" onchange="editTitle(${i},this.value)">
+      <div class="small">👤 ${b.author}</div>
+      <div class="small">📂 ${b.category}</div>
+      <div class="actions">
+        <button class="read" onclick="readBook(${i})">Read</button>
+        <button class="delete" onclick="deleteBook(${i})">Delete</button>
+      </div>
+    </div>
+    `;
+  });
+}
+
+
+function searchBooks(){
+  let val = document.getElementById("search").value.toLowerCase();
+  let filtered = books.filter(b =>
+    b.title.toLowerCase().includes(val) ||
+    b.author.toLowerCase().includes(val) ||
+    b.category.toLowerCase().includes(val)
+  );
+  showBooks(filtered);
+}
+
+
+function openForm(){
+  document.getElementById("formPopup").style.display="flex";
+}
+
+function closeForm(){
+  document.getElementById("formPopup").style.display="none";
+}
+
+
+function addBook(){
+  let t = document.getElementById("title").value;
+  let a = document.getElementById("author").value;
+  let c = document.getElementById("category").value;
+  let cont = document.getElementById("content").value;
+
+  if(t && a && c){
+    books.push({title:t,author:a,category:c,content:cont});
+    closeForm();
+    showBooks();
+  } else {
+    alert("Fill all fields!");
+  }
+}
+
+
+function editTitle(i,val){
+  books[i].title = val;
+}
+
+
+function deleteBook(i){
+  books.splice(i,1);
+  showBooks();
+}
+
+
+function readBook(i){
+  document.getElementById("viewTitle").innerText = books[i].title;
+  document.getElementById("viewAuthor").innerText = "Author: " + books[i].author;
+  document.getElementById("viewCategory").innerText = "Category: " + books[i].category;
+  document.getElementById("viewContent").innerText = books[i].content;
+  document.getElementById("popup").style.display="flex";
+}
+
+function closePopup(){
+  document.getElementById("popup").style.display="none";
+}
+
+
+showBooks();
+
+</script>
+<div class="footer">&copy 2026 GLOBAL LIBRARY. All rights reserved</div>
+</body>
+</html>

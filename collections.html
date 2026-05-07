@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Library Collections</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial;
+}
+
+
+body{
+  min-height:100vh;
+  background:url("images/collection1.jpg") no-repeat center/cover;
+  position:relative;
+}
+
+body::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.35);
+  z-index:0;
+}
+
+
+header{
+  position:relative;
+  z-index:1;
+  background:rgba(0,74,173,0.85);
+  color:white;
+  text-align:center;
+  padding:20px;
+}
+
+
+.container{
+  position:relative;
+  z-index:1;
+  max-width:1200px;
+  margin:40px auto;
+  padding:20px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+}
+
+
+.card{
+  position:relative;
+  height:170px;
+  border-radius:12px;
+  overflow:hidden;
+  cursor:pointer;
+  box-shadow:0 5px 15px rgba(0,0,0,0.3);
+  transition:0.3s;
+}
+
+.card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.card span{
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:rgba(0,0,0,0.55);
+  padding:8px;
+  font-size:14px;
+  font-weight:bold;
+  text-align:center;
+  color:white;
+}
+
+.card:hover{
+  transform:scale(1.05);
+}
+
+
+.navbar{
+  display:flex;
+  justify-content:center;
+  gap:25px;
+  background:rgba(255,255,255,0.9);
+  padding:12px;
+  position:relative;
+  z-index:2;
+}
+
+.navbar a{
+  text-decoration:none;
+  color:#111;
+  font-weight:bold;
+}
+
+
+.add-btn{
+  position:fixed;
+  top:20px;
+  left:20px;
+  z-index:1000;
+  padding:10px;
+  background:#36393e;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+
+.delete-btn{
+  position:absolute;
+  top:5px;
+  right:5px;
+  background:red;
+  color:white;
+  border:none;
+  padding:3px 6px;
+  cursor:pointer;
+  z-index:10;
+}
+
+
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.6);
+  justify-content:center;
+  align-items:center;
+  z-index:2000;
+}
+
+.form-box{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  width:300px;
+  text-align:center;
+}
+
+.form-box input{
+  width:100%;
+  margin:10px 0;
+  padding:8px;
+}
+
+.add{
+  background:#004aad;
+  color:white;
+  border:none;
+  padding:8px;
+  cursor:pointer;
+}
+
+.close{
+  background:red;
+  color:white;
+  border:none;
+  padding:8px;
+  cursor:pointer;
+}
+
+.logout-btn{
+  background:#e74c3c;
+  color:white;
+  border:none;
+  padding:6px 10px;
+  border-radius:5px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<button class="add-btn" onclick="openForm()">➕ Add Book</button>
+
+<header>
+  <h1>Library Collections</h1>
+
+  <section class="navbar">
+    <a href="index.html">Home</a>
+    <a href="collections.html">Collections</a>
+    <a href="books.html">📚 List of Books</a>
+    <a href="about us.html">About</a>
+    <a href="contact.html">Contact</a>
+    <button onclick="logout()" class="logout-btn">Logout</button>
+  </section>
+</header>
+
+<div class="container">
+<div class="grid" id="grid"></div>
+</div>
+
+
+<div class="modal" id="modal">
+  <div class="form-box">
+    <h3>Add Book</h3>
+
+    <input type="text" id="name" placeholder="Book name">
+    <input type="file" id="img" accept="image/*">
+    <input type="text" id="cat" placeholder="Category">
+
+    <button class="add" onclick="addBook()">Add</button>
+    <button class="close" onclick="closeForm()">Cancel</button>
+  </div>
+</div>
+
+<script>
+
+
+if(!localStorage.getItem("loggedIn") && !sessionStorage.getItem("loggedIn")){
+  window.location.href = "login.html";
+}
+
+function openForm(){
+  document.getElementById("modal").style.display = "flex";
+}
+
+function closeForm(){
+  document.getElementById("modal").style.display = "none";
+}
+
+function openCategory(cat){
+  window.location.href = "reader.html?cat=" + cat;
+}
+
+const grid = document.getElementById("grid");
+
+
+const books = [
+["Fiction Book","images/fiction.png","fiction"],
+["Science Book","images/science.png","science"],
+["Technology Book","images/technology.png","technology"],
+["Math Book","images/math.png","mathematics"],
+["Programming Book","images/programming.png","programming"],
+["Physics Book","images/physics.png","physics"],
+["Biology Book","images/biology.png","biology"],
+["Music Book","images/music.png","music"],
+["History Book","images/history.png","history"],
+["Geography Book","images/geography.png","geography"],
+["English Book","images/english.png","english"],
+["Chemistry Book","images/chemistry.png","chemistry"],
+["Economics Book","images/economic.png","economics"],
+["Law Book","images/law.png","law"],
+["Art Book","images/art.png","art"],
+["Religion Book","images/religion.png","religion"],
+["Agriculture Book","images/agriculture.png","agriculture"],
+
+];
+
+books.forEach(b=>{
+  createCard({
+    name:b[0],
+    img:b[1],
+    cat:b[2]
+  });
+});
+
+function createCard(b){
+  const div = document.createElement("div");
+  div.className = "card";
+  div.onclick = ()=>openCategory(b.cat);
+
+  div.innerHTML = `
+    <img src="${b.img}">
+    <span>${b.name}</span>
+  `;
+
+  const del = document.createElement("button");
+  del.innerText = "X";
+  del.className = "delete-btn";
+
+  del.onclick = (e)=>{
+    e.stopPropagation();
+    div.remove();
+  };
+
+  div.appendChild(del);
+  grid.appendChild(div);
+}
+
+
+function addBook(){
+  let name = document.getElementById("name").value;
+  let cat = document.getElementById("cat").value;
+  let file = document.getElementById("img").files[0];
+
+  if(!name || !cat || !file){
+    alert("Fill all fields");
+    return;
+  }
+
+  let reader = new FileReader();
+
+  reader.onload = function(e){
+    createCard({
+      name:name,
+      img:e.target.result,
+      cat:cat
+    });
+  };
+
+  reader.readAsDataURL(file);
+
+  closeForm();
+}
+
+
+function logout(){
+  localStorage.removeItem("loggedIn");
+  sessionStorage.removeItem("loggedIn");
+  window.location.href = "login.html";
+}
+
+</script>
+
+</body>
+</html>
