@@ -25,9 +25,9 @@
 }
 
 .slide1 { background-image: url('images/image1.jpg'); animation-delay: 0s; }
-.slide2 { background-image: url('image2.jpg'); animation-delay: 5s; }
-.slide3 { background-image: url('image3.jpg'); animation-delay: 10s; }
-.slide4 { background-image: url('image5.jpg'); animation-delay: 15s; }
+.slide2 { background-image: url('images/image1.jpg'); animation-delay: 5s; }
+.slide3 { background-image: url('images/image1.jpg'); animation-delay: 10s; }
+.slide4 { background-image: url('images/image1.jpg'); animation-delay: 15s; }
 
 
 @keyframes fade {
